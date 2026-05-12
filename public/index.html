@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Tax & Invoice Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Mini Tax & Invoice Dashboard</h1>
+      <p class="subtitle">Manage clients and invoice tax summaries.</p>
+
+      <section class="card">
+        <h2>Create Invoice</h2>
+        <form id="invoice-form">
+          <label for="client_id">Client</label>
+          <select id="client_id" name="client_id" required></select>
+
+          <label for="amount">Amount</label>
+          <input id="amount" name="amount" type="number" step="0.01" min="0" required />
+
+          <label for="tax_rate">Tax Rate (%)</label>
+          <input id="tax_rate" name="tax_rate" type="number" step="0.01" min="0" required />
+
+          <button type="submit">Create Invoice</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Invoice Summary</h2>
+        <p id="message"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Client Name</th>
+              <th>Amount</th>
+              <th>Tax Owed</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="invoice-body"></tbody>
+        </table>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

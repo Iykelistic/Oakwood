@@ -1,43 +1,92 @@
-# Oakwood-Benchmark-Test
-# Challenge: Mini Tax & Invoice Dashboard
+# Mini Tax & Invoice Dashboard
 
-Welcome to our engineering challenge! We are excited to see how you approach building practical, data-driven applications.
+Lightweight full-stack app for managing clients, creating invoices, and calculating tax owed per invoice.
 
-## 🎯 Objective
-Build a lightweight full-stack application that manages clients and calculates tax on their invoices. You will set up a SQLite database, build a RESTful API using Node.js and TypeScript, and create a simple frontend to display the data.
+## Tech Stack
+- Backend: Node.js, Express, TypeScript
+- Database: SQLite (`sqlite3`)
+- Frontend: Vanilla HTML/CSS/JavaScript
 
-## 🛠️ Tech Stack
-* **Backend:** Node.js, Express, TypeScript
-* **Database:** SQLite (using `sqlite3` or an ORM/query builder like TypeORM or Knex, your choice)
-* **Frontend:** Vanilla HTML/CSS/JavaScript OR Angular (whichever you feel allows you to execute the fastest and cleanest)
+## Features
+- Client listing via REST API (`GET /api/clients`)
+- Invoice creation (`POST /api/invoices`)
+- Invoice summary with calculated `tax_owed` (`GET /api/invoices/summary`)
+- Mark invoice as paid (`PATCH /api/invoices/:id/status`)
+- Backend validation for non-negative values and valid status/client
+- DB setup and seed scripts with 2 dummy clients
 
-## 📋 Requirements
+## Project Structure
+- `src/server.ts` - Express server, API wiring, static hosting
+- `src/db.ts` - SQLite connection, schema init, and seed logic
+- `src/routes/clients.ts` - Clients endpoint
+- `src/routes/invoices.ts` - Invoice endpoints and validation
+- `src/scripts/setupDb.ts` - Schema + seed script
+- `src/scripts/seed.ts` - Seed-only script
+- `public/` - Single-page frontend (`index.html`, `app.js`, `styles.css`)
 
-### 1. Database Setup (SQLite)
-Design and implement two tables:
-* **Clients:** `id`, `name`, `email`, `created_at`
-* **Invoices:** `id`, `client_id` (foreign key), `amount`, `tax_rate` (percentage), `status` (Paid/Unpaid), `created_at`
+## Setup
+1. Install dependencies:
+   - `npm install`
+2. Initialize and seed the SQLite database:
+   - `npm run db:setup`
+3. Run the server in dev mode:
+   - `npm run dev`
+4. Open the app:
+   - [http://localhost:3000](http://localhost:3000)
 
-### 2. Backend API (TypeScript)
-Create the following RESTful endpoints:
-* `GET /api/clients` - Returns a list of all clients.
-* `POST /api/invoices` - Creates a new invoice for a specific client.
-* `GET /api/invoices/summary` - **(The Challenge)** Returns a list of all invoices joined with the client's name. It must also include a dynamically calculated field called `tax_owed` (calculated as `amount * (tax_rate / 100)`).
+## Available Scripts
+- `npm run dev` - start dev server with live reload
+- `npm run build` - compile TypeScript to `dist/`
+- `npm run start` - run compiled server
+- `npm run db:setup` - create tables and seed 2 dummy clients
+- `npm run db:seed` - run seed only (idempotent)
 
-### 3. Frontend UI
-Create a clean, simple, single-page interface that does the following:
-* Displays a table or list of the invoice summary (showing Client Name, Invoice Amount, Tax Owed, and Status).
-* Contains a simple form to create a new invoice (dropdown for selecting a client, input for amount, input for tax rate).
-* Updates the invoice list dynamically when a new invoice is submitted without requiring a full page reload.
+## API Endpoints
 
-## 🚀 Bonus Points (Optional)
-If you want to stand out, pick one of the following to implement:
-* Add basic data validation on the backend (e.g., ensuring amount cannot be negative).
-* Add a "Mark as Paid" button on the frontend that updates the database.
-* Include a simple setup script in `package.json` that automatically seeds the SQLite database with 2 dummy clients so the app works out of the box.
+### `GET /api/clients`
+Returns all clients.
 
-## 📦 Submission Guidelines
-* Fork this repository or create a new public repo.
-* Include a `README.md` with clear instructions on how to install dependencies, initialize the database, and run the application locally.
-* Ensure your code is clean, commented where necessary, and properly typed using TypeScript.
-* Send us the link to your repository when complete!
+Example response:
+```json
+[
+  {
+    "id": 1,
+    "name": "Alice Johnson",
+    "email": "alice.johnson@example.com",
+    "created_at": "2026-05-05 09:00:00"
+  }
+]
+```
+
+### `POST /api/invoices`
+Creates an invoice.
+
+Request body:
+```json
+{
+  "client_id": 1,
+  "amount": 1000,
+  "tax_rate": 15,
+  "status": "Unpaid"
+}
+```
+
+### `GET /api/invoices/summary`
+Returns joined invoice data with dynamic `tax_owed`:
+- `tax_owed = amount * (tax_rate / 100)`
+
+### `PATCH /api/invoices/:id/status`
+Updates invoice status (`Paid` or `Unpaid`).
+
+Request body:
+```json
+{
+  "status": "Paid"
+}
+```
+
+## Frontend Behavior
+- Loads clients into invoice form dropdown
+- Submits new invoices without full page reload
+- Refreshes invoice summary dynamically
+- Supports "Mark as Paid" for unpaid invoices
